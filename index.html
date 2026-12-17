@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Why do we believe people who sound sure?</title>
 <link rel="stylesheet" href="style.css">
-<script src="script.js" defer></script>
+<script src="audio/clips.js" defer></script><script src="script.js" defer></script>
 </head>
 <body>
 <header>
@@ -45,6 +45,11 @@
 <div id="score" hidden tabindex="-1">
 <h2 id="correct"></h2><p id="believed"></p>
 <p>In a meta-analysis of 206 studies, people judged truth vs lie correctly about 54% of the time. Barely better than a coin flip. (Bond &amp; DePaulo, 2006)</p>
+<div class="ghost"><div class="tag">Ghost replay</div>
+<p>Hear them back to back. Two confident liars, then two nervous people telling the truth.</p>
+<button class="primary" id="ghost">▶ Replay what fooled you</button>
+<div class="ghosts"><div class="ghostcard" data-g="0"><span class="tag">Confident • lying</span><b>Spiders have six legs.</b></div><div class="ghostcard" data-g="1"><span class="tag">Confident • lying</span><b>Penguins are mammals.</b></div><div class="ghostcard" data-g="2"><span class="tag">Nervous • honest</span><b>Bats are mammals.</b></div><div class="ghostcard" data-g="3"><span class="tag">Nervous • honest</span><b>Butterflies have six legs.</b></div></div>
+<div class="caption" id="ghostCap"></div></div>
 </div>
 <a href="#emotion">What happens when only the feeling changes? ↓</a>
 </section>
@@ -116,6 +121,17 @@
 <progress max="100" value="0" aria-label="Skill"></progress>
 <svg id="chart" viewBox="0 0 300 80" aria-label="Skill per rep" role="img"><path/></svg></div></div>
 <p class="tag">Toy model</p>
+<div class="mic panel dark">
+<div class="tag">Your turn • Lie detector</div>
+<h3>Say it like you mean it.</h3>
+<p>Read this out loud, as sure as you can: <strong>“Drinking cold water burns more calories than running.”</strong></p>
+<p class="tag">Your mic stays on this device. Nothing is recorded or uploaded.</p>
+<button class="primary" id="mic">● Start talking</button>
+<div id="meter" aria-hidden="true"><i></i></div>
+<strong id="micScore" aria-live="polite"></strong>
+<ul id="micStats"></ul>
+<p id="micVerdict" role="status"></p>
+</div>
 <a href="#final">One last thing about that first number ↓</a>
 </section>
 <section id="final" class="dark">

@@ -148,3 +148,14 @@ button:disabled{cursor:default;opacity:.55}
   #punch{justify-content:center}
   #punch .track span{padding:0}
 }
+
+.ghost{margin-top:32px;border-top:1px solid currentColor;padding-top:24px}
+.ghosts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.ghostcard{border:1px solid currentColor;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;transition:background .3s,color .3s,transform .3s var(--ease)}
+.ghostcard.on{background:var(--lime);color:var(--deep);border-color:var(--lime);transform:translateY(-4px)}
+.mic{margin:40px 0 24px;padding:28px}
+.mic h3{font:800 clamp(28px,5vw,48px)/.95 "Helvetica Neue",Arial,sans-serif;text-transform:uppercase;margin:10px 0}
+#meter{height:14px;border-radius:9px;background:#3b4030;overflow:hidden;margin:18px 0}
+#meter i{display:block;height:100%;width:0;background:var(--lime);transition:width .08s}
+#micScore{display:block;font:800 clamp(48px,10vw,96px)/1 "Helvetica Neue",Arial,sans-serif;color:var(--lime)}
+#micStats{list-style:none;padding:0;display:grid;gap:6px;font-weight:600}

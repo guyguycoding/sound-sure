@@ -85,6 +85,7 @@ function stopReading(){
   sequence++;
   finish?.();
   synth?.cancel();
+  currentAudio?.pause();
   all('.playing,.caption .active').forEach(el=>el.classList.remove('playing','active'));
 }
 function soundLabel(){
@@ -96,7 +97,7 @@ soundLabel();
 $('#sound').onclick=()=>{
   if(!synth || !window.SpeechSynthesisUtterance)return;
   audible=!audible;
-  if(!audible)synth.cancel();
+  if(!audible){synth.cancel();currentAudio?.pause();}
   soundLabel();
 };
 function wave(box){
@@ -109,7 +110,43 @@ function wave(box){
   }
   box.replaceChildren(bars);
 }
-async function speak(text,{box,rate=1,pitch=1,volume=1,ums=0,gap=470,beat}={}){
+// Lakshya's cloned voice: pre-made clips keyed by their text. Speech synthesis stays as the fallback.
+const CLIP_LIST=window.CLIP_LIST||[];
+const keyOf=t=>t.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const CLIPS=Object.fromEntries(CLIP_LIST.map(([file,text])=>[text?keyOf(text):file,file]));
+const FILES=new Set(CLIP_LIST.map(([file])=>file));
+let currentAudio;
+function clipChain(line,override){
+  if(override)return FILES.has(override)?['audio/'+override+'.mp3']:null;
+  // Greedy longest match, so "um", chunks and full lines can combine.
+  const words=keyOf(line).split(' ').filter(Boolean), out=[];
+  for(let i=0;i<words.length;){
+    let j=words.length;
+    while(j>i && !CLIPS[words.slice(i,j).join(' ')])j--;
+    if(j===i)return null;
+    out.push('audio/'+CLIPS[words.slice(i,j).join(' ')]+'.mp3');
+    i=j;
+  }
+  return out.length?out:null;
+}
+async function playChain(srcs,rate,volume,id){
+  for(const src of srcs){
+    if(id!==sequence)return false;
+    const ok=await new Promise(resolve=>{
+      const audio=new Audio(src);
+      currentAudio=audio;
+      audio.preservesPitch=true;
+      audio.playbackRate=Math.min(2,Math.max(.5,rate));
+      audio.volume=clamp(volume);
+      audio.onended=()=>resolve(true);
+      audio.onerror=()=>resolve(false);
+      audio.play().catch(()=>resolve(false));
+    });
+    if(!ok)return false;
+  }
+  return true;
+}
+async function speak(text,{box,rate=1,pitch=1,volume=1,ums=0,gap=470,beat,clip}={}){
   stopReading();
   const id=sequence;
   const parts=text.split('|').map(s=>s.trim());
@@ -163,6 +200,15 @@ async function speak(text,{box,rate=1,pitch=1,volume=1,ums=0,gap=470,beat}={}){
         else if(!speaking)end();
       },duration);
       if(!speaking)return;
+      const chain=clipChain(line,parts.length===1?clip:null);
+      if(chain){
+        playChain(chain,rate,volume,id).then(ok=>{
+          if(done)return;
+          if(ok){labels.slice(current+1).forEach((_,k)=>highlight(current+1+k));end();}
+          else speaking=false;
+        });
+        return;
+      }
       try{
         const utterance=new SpeechSynthesisUtterance(line);
         Object.assign(utterance,{lang:'en-US',rate,pitch:typeof pitch==='function'?pitch(index):pitch,volume});
@@ -195,6 +241,12 @@ const claims=[
   ['Penguins are mammals.',false,true,'Penguins are birds.'],
   ['Dolphins breathe air.',true,true]
 ];
+const NERVOUS={
+  'A whale is a fish.':'Um... a whale is, uh... a fish.',
+  'Bats are mammals.':'Um... bats are... mammals?',
+  'Ostriches can fly.':'Ostriches can, um... fly.',
+  'Butterflies have six legs.':'Uh... butterflies have... um... six legs.'
+};
 let turn=0, correct=0, believed=0, best=0;
 const quizBox=$('#round .caption');
 function showClaim(){
@@ -204,8 +256,9 @@ function showClaim(){
 }
 function readClaim(){
   const [line,,steady]=claims[turn];
-  return steady?speak(line,{box:quizBox}):
-    speak(line.replace(' ',' | '),{box:quizBox,rate:1.15,pitch:1.2,ums:1});
+  if(steady)return speak(line,{box:quizBox});
+  const shaky=NERVOUS[line];
+  return clipChain(shaky)&&audible?speak(shaky,{box:quizBox}):speak(shaky,{box:quizBox,rate:1.15,pitch:1.2});
 }
 showClaim();
 $('#listen').onclick=()=>{
@@ -256,7 +309,7 @@ for(const [name,[rate,pitch,volume,color]] of Object.entries(emotions)){
   $('#moods').append(button);
   button.onclick=()=>{
     all('#moods button').forEach(b=>b.setAttribute('aria-pressed',b===button));
-    speak("They're here.",{box:$('#emotion .caption'),rate,pitch,volume});
+    speak("They're here.",{box:$('#emotion .caption'),rate:FILES.has('e-'+name.toLowerCase())?1:rate,pitch,volume,clip:'e-'+name.toLowerCase()});
     cancelAnimationFrame(ripple);
     const start=performance.now(), strength=$('#intensity').value/100;
     function frame(time){
@@ -306,8 +359,9 @@ $('#deliver').onclick=()=>{
   $('#trust').textContent=score;
   audience.forEach((dot,i)=>dot.setAttribute('fill',(i*47)%120<Math.round(score*1.2)?'#d2ff00':'#525844'));
   const chunks=['Drinking cold water','burns','more calories','than running.'];
-  const line=chunks.map((s,i)=>i && (pauses===3 || pauses===2 && i!==2 || pauses===1 && i===2)?'|'+s:s).join(' ');
-  speak(line,{box:$('#build .caption'),rate:pace/100,ums,volume:volume/100});
+  const umAt=[0,2,1].slice(0,ums);
+  const line=chunks.map((s,i)=>(i && (pauses===3 || pauses===2 && i!==2 || pauses===1 && i===2)?'|':'')+(umAt.includes(i)?'um, ':'')+s).join(' ');
+  speak(line,{box:$('#build .caption'),rate:pace/100,volume:volume/100});
   const win=!fact && score>85;
   $('#guide').textContent=win?"THE CROWD DIDN'T CHECK. Truth was worth just two points.":
     score>90?'Now flip to FALSE and deliver again.':'Try 100% pace, one pause, no fillers and both remaining sliders at 100%.';
@@ -355,6 +409,84 @@ all('.choice').forEach((choice,i)=>choice.onclick=()=>{
   $('#kai').textContent=i?'Kai was one of twelve. Did you picture him unpacking?':'Kai was one of twelve. Try his story now.';
   speak(choice.textContent,{box:captions[3]});
 });
+
+$('#ghost').onclick=async()=>{
+  const lines=['Spiders have six legs.','Penguins are mammals.',NERVOUS['Bats are mammals.'],NERVOUS['Butterflies have six legs.']];
+  const id0=sequence+1;
+  for(const [i,line] of lines.entries()){
+    all('.ghostcard').forEach(c=>c.classList.toggle('on',+c.dataset.g===i));
+    const finished=await speak(line,{box:$('#ghostCap')});
+    if(!finished)break;
+    await wait(500);
+  }
+  all('.ghostcard').forEach(c=>c.classList.remove('on'));
+  if(sequence>=id0)$('#ghostCap').textContent='The sure voices were lying. The shaky ones were right.';
+};
+
+let mic=null;
+async function stopMic(){
+  if(!mic)return;
+  const m=mic; mic=null;
+  cancelAnimationFrame(m.raf);
+  m.stream.getTracks().forEach(t=>t.stop());
+  m.ctx.close();
+  $('#mic').textContent='● Try again';
+  $('#meter i').style.width='0';
+  const talk=m.speechFrames*m.dt, total=(performance.now()-m.start)/1000;
+  if(talk<1.2){$('#micVerdict').textContent='We barely heard you. Get closer to the mic and go again.';$('#micScore').textContent='';$('#micStats').replaceChildren();return;}
+  const rate=m.peaks/talk;
+  const mean=m.sum/m.speechFrames, sd=Math.sqrt(Math.max(0,m.sumSq/m.speechFrames-mean*mean)), wobble=sd/mean;
+  const loud=clamp((20*Math.log10(mean)+50)/30);
+  const score=Math.max(0,Math.min(100,Math.round(100-Math.max(0,Math.abs(rate-4.2)-.6)*14-Math.abs(m.pauses-1.5)*5-m.hesitations*12-(1-loud)*25-Math.max(0,wobble-.55)*40)));
+  best=Math.max(best,score);
+  $('#micScore').textContent=score+' / 100';
+  const rows=[
+    ['Pace',rate.toFixed(1)+' syllables/sec',rate<3?'a bit slow':rate>5.4?'rushing':'right in the zone'],
+    ['Pauses',m.pauses+(m.pauses===1?' pause':' pauses'),m.pauses<1?'add one before the payoff':m.pauses>3?'too choppy':'deliberate'],
+    ['Hesitations',m.hesitations+' long gap'+(m.hesitations===1?'':'s'),m.hesitations?'that reads as unsure':'none, clean'],
+    ['Volume',Math.round(loud*100)+'%',loud<.45?'project more':'carries'],
+    ['Steadiness',Math.round(Math.max(0,1-wobble)*100)+'%',wobble>.8?'voice is shaky':'steady']
+  ];
+  $('#micStats').replaceChildren(...rows.map(([a,b,c])=>{const li=document.createElement('li');li.textContent=`${a}: ${b} (${c})`;return li;}));
+  $('#micVerdict').textContent=score>=85?"The crowd would believe you. The claim is false. That's the whole point.":score>=65?'Close. Fix the weakest line above and go again.':'You sound unsure, and the claim is false anyway. Try again and own it.';
+  result();
+}
+$('#mic').onclick=async()=>{
+  if(mic)return stopMic();
+  if(!navigator.mediaDevices?.getUserMedia){$('#micVerdict').textContent="This browser can't use a microphone.";return;}
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});}
+  catch{$('#micVerdict').textContent='Mic blocked. Allow microphone access and try again.';return;}
+  stopReading();
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const analyser=ctx.createAnalyser(); analyser.fftSize=1024;
+  ctx.createMediaStreamSource(stream).connect(analyser);
+  const data=new Float32Array(analyser.fftSize);
+  mic={stream,ctx,start:performance.now(),last:performance.now(),dt:0.016,floor:.004,speechFrames:0,sum:0,sumSq:0,peaks:0,pauses:0,hesitations:0,silent:0,spoke:false,prev:0,rising:false,lastPeak:0,raf:0};
+  $('#mic').textContent='■ Done';
+  $('#micVerdict').textContent='Listening… say the line, then hit Done.';
+  $('#micScore').textContent='';$('#micStats').replaceChildren();
+  function tick(now){
+    if(!mic)return;
+    const m=mic; m.dt=Math.min(.05,(now-m.last)/1000)||.016; m.last=now;
+    analyser.getFloatTimeDomainData(data);
+    let s=0; for(const v of data)s+=v*v;
+    const rms=Math.sqrt(s/data.length);
+    if(now-m.start<400)m.floor=Math.max(m.floor,rms*1.6);
+    const talking=rms>Math.max(.012,m.floor*2.2);
+    $('#meter i').style.width=Math.round(clamp(rms*12)*100)+'%';
+    if(talking){
+      if(m.spoke && m.silent>.25){ if(m.silent>1.4)m.hesitations++; else m.pauses++; }
+      m.silent=0; m.spoke=true; m.speechFrames++; m.sum+=rms; m.sumSq+=rms*rms;
+      if(rms>m.prev*1.08)m.rising=true;
+      else if(m.rising && rms<m.prev*.92 && now-m.lastPeak>110){m.peaks++;m.lastPeak=now;m.rising=false;}
+    }else if(m.spoke)m.silent+=m.dt;
+    m.prev=rms;
+    if(now-m.start>20000 || (m.spoke && m.silent>2.5))return stopMic();
+    m.raf=requestAnimationFrame(tick);
+  }
+  mic.raf=requestAnimationFrame(tick);
+};
 
 let historyPoints=[0];
 function drawSkill(){
