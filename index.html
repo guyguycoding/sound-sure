@@ -2,151 +2,136 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Why do we believe people who sound sure?</title>
 <link rel="stylesheet" href="style.css">
-<script defer src="script.js"></script>
+<script src="script.js" defer></script>
 </head>
 <body>
 <header>
-<div class="curtain"></div><div class="curtain right"></div>
-<h1>Why do we believe<br>people who <em>sound sure?</em></h1>
-<svg class="show" viewBox="0 0 600 355" aria-hidden="true">
-<defs>
-<linearGradient id="beam" x2="0" y2="1"><stop stop-color="#ffcc65" stop-opacity="0"/><stop offset="1" stop-color="#ffc15b" stop-opacity=".4"/></linearGradient>
-<radialGradient id="pool"><stop stop-color="#fff4ad"/><stop offset="1" stop-color="#f9ac43"/></radialGradient>
-</defs>
-<path fill="url(#beam)" d="M220 0H380L553 290H47Z"/>
-<ellipse cx="300" cy="290" rx="253" ry="34" fill="url(#pool)"/>
-<ellipse cx="300" cy="293" rx="119" ry="10" fill="#bc562d" opacity=".43"/>
-<g stroke="#191222" stroke-width="9" stroke-linecap="round" fill="none">
-<path d="M265 202L249 283h-17M312 202l16 81h17" stroke-width="13"/>
-<path d="M213 152Q158 163 146 118M355 152Q379 180 397 146"/>
-<g fill="#ffcb43" stroke-width="5">
-<path d="M155 130Q133 136 125 115Q119 100 131 107Q121 85 135 92Q139 73 148 102Q161 87 157 109Z"/>
-<circle cx="285" cy="139" r="83"/>
-</g>
-<path d="M219 105A73 73 0 0 1 265 69" stroke="#ffec90" stroke-width="6"/>
-<g transform="rotate(-9 285 139)">
-<path d="M258 110q9 -10 19 -6M317 102q7 -4 15 1" stroke-width="5"/>
-<path d="M272 126v10m51 -10v10" stroke-width="11"/>
-<path d="M270 155Q306 165 332 148Q323 193 293 183Q277 177 270 155" fill="#251428" stroke-width="5"/>
-<path d="M288 175q13 -10 26 0q-10 11 -26 0" fill="#fa7060" stroke="none"/>
-<path d="M241 145l14 1m83 -4h8" stroke="#f68a41"/>
-</g>
-<g transform="rotate(27 408 129)" stroke-width="5">
-<path d="M395 121h26l-5 66h-16Z" fill="#584865"/>
-<circle cx="408" cy="107" r="24" fill="#9584a2"/>
-<path d="M384 108h48M409 188q2 25 -15 48t53 49" />
-<rect x="388" y="139" width="34" height="31" rx="14" fill="#ffcb43"/>
-<path d="M410 150h10m-10 9h10" stroke-width="3"/>
-</g>
-<path stroke="#ffdc76" stroke-width="6" d="M105 80l-18 -11m32 -5l-9 -21m332 31l18 -20m-7 37l28 -6"/>
-</g>
-<path fill="#ffe59c" d="M76 169q2 23 19 24q-17 1 -19 24q-2 -23 -19 -24q17 -1 19 -24M503 135q2 17 15 19q-13 2 -15 19q-2 -17 -15 -19q13 -2 15 -19M173 36l4 10 9 4 -9 4 -4 10 -4 -10 -9 -4 9 -4Z"/>
-</svg>
-<div id="seats" aria-hidden="true"></div>
+<a href="#top" class="brand" aria-label="Sound Sure home"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M2 13v6m6-12v18m6-24v30m6-21v12m6-18v24m6-20v16m6-11v6"/></svg> SOUND SURE</a>
+<div class="tag" id="chapter">CH. 00 / 06</div>
+<button id="sound" aria-pressed="true">Sound on</button>
+<div id="progress"></div>
 </header>
 <main>
-<p class="intro">Being smart simply isn't enough. today people who cant do basic algebra are becoming millionaires and very successfull people. How? Its knowing how to sound sure. Psychological factors are so heavily induced by what people see and hear that one may be saying something completely bullshit, but because they sound so sure... people believe them 100%. Mix in some seemingly smart thing with emotion and appealing to ethos and suddenly, you dont have to be so smart anymore. Today, we call this larp, and while it is so heavily meme-ified, its been the secret to unlocking public speaking and becoming incredibly ethos rich</p>
-<a href="#quiz">Put it to the test ↓</a>
+<section id="top">
+<svg class="terrain" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+<svg id="signal" viewBox="0 0 600 600" aria-hidden="true"></svg>
+<div class="intro">
+<div class="tag">AN EXPLORABLE • 5 MIN • TURN SOUND ON</div>
+<h1>WHY DO WE<br>BELIEVE<br>PEOPLE WHO<br><em>sound sure?</em></h1>
+<button class="primary" id="hear">▶ &nbsp; Hear it said with confidence</button>
+<div class="caption"></div>
+</div>
+<a class="tag down" href="#manifesto">Scroll to begin &nbsp; ↓</a>
+</section>
+<section class="dark" id="manifesto">
+<div class="tag">CH. 00 / Manifesto</div>
+<p id="words">Being smart isn't enough anymore. People who can't do basic algebra are out here becoming millionaires and running whole rooms. How? They know how to sound sure. What we see and hear hits our brains so hard that someone can be saying complete bullshit, and if they say it with enough confidence, people will believe them 100%. Mix one smart-sounding line with some emotion and a little ethos and suddenly you don't have to be that smart at all. Today we call it larp. It got meme-ified to death, but it's been the secret behind every great public speaker and the fastest way to become ethos rich.</p>
+<div class="stat reveal"><div class="tag">THE FIRST THING EVERY SPEAKING COURSE TEACHES</div>
+<h2><em>93%</em> OF COMMUNICATION IS NONVERBAL.</h2></div>
+</section>
 <section id="quiz">
-<h2>Spot the liar</h2>
-<p>Eight animal claims. Four lies. Can you read the speaker?</p>
-<div class="stage">
-<div id="round"></div>
-<div id="speaker"></div>
-<div aria-live="polite"><strong id="claim"></strong><i id="styleNote"></i></div>
-<div id="votes"><button id="yes">True</button> <button id="no">Lie</button></div>
-<div role="status" id="answer"></div>
-<button id="next" hidden>Next claim</button>
+<div class="tag">CH. 01 / Spot the liar</div>
+<h2 class="reveal">Spot the liar</h2>
+<div id="round">
+<div class="row"><span class="tag" id="count"></span><button id="listen">▶ Hear claim</button></div>
+<p class="line" id="claim" aria-live="polite"></p>
+<div class="caption"></div>
+<div class="pair"><button class="primary" id="truth">TRUE</button><button id="lie">LIE</button></div>
+<p id="feedback" role="status"></p>
 </div>
-<div hidden id="results">
-<h3 id="score"></h3>
-<p>In a meta-analysis of 206 studies, people got truth-or-lie judgments right about <b>54%</b> of the time. Barely better than a coin flip. (Bond &amp; DePaulo, 2006)</p>
-<p>This game tests trivia too. Here, both the confident and the nervous speakers lied half the time. We judge the performance, and the performance tells us little about the truth.</p>
-<button id="again">Play again</button>
+<div id="score" hidden tabindex="-1">
+<h2 id="correct"></h2><p id="believed"></p>
+<p>In a meta-analysis of 206 studies, people judged truth vs lie correctly about 54% of the time. Barely better than a coin flip. (Bond &amp; DePaulo, 2006)</p>
 </div>
+<a href="#emotion">What happens when only the feeling changes? ↓</a>
 </section>
-<section>
-<h2>Emotions are contagious</h2>
-<p>Same line every time. Change the feeling behind it.</p>
-<div class="stage">
-<strong>“They’re here.”</strong>
-<div id="actor"></div>
-<div id="crowd" aria-hidden="true"></div>
-<label for="mood">Crowd mood <output id="feeling"></output></label>
-<meter id="mood" max="100"></meter>
-<fieldset id="dial"><legend>Speaker’s emotion</legend></fieldset>
-<label>Intensity <input id="power" type="range" value="65"></label>
+<div class="band"><div class="track" aria-hidden="true"></div><button aria-label="Pause marquee">Ⅱ</button></div>
+<section class="dark" id="emotion">
+<div class="tag">CH. 02 / Emotion is contagious</div>
+<h2 class="reveal">Emotion is<br><em>contagious</em></h2>
+<div class="split">
+<div><p class="line">They're here.</p>
+<div class="row" id="moods"></div>
+<label>Intensity <output id="level">70%</output><input type="range" id="intensity" value="70" min="1" max="100"></label>
+<div class="caption"></div></div>
+<div><div class="tag">Crowd mood</div><strong id="mood">0%</strong><svg class="crowd" aria-hidden="true"></svg></div>
 </div>
-<p>Research suggests emotions can spread from person to person. That’s emotional contagion (Hatfield, Cacioppo &amp; Rapson, 1993). The wave above is a simulation. How a speech made you feel may stick around longer than the facts in it.</p>
+<p>Research suggests emotions spread from person to person: emotional contagion (Hatfield, Cacioppo &amp; Rapson, 1993). The ripple here is a simulation.</p>
+<a href="#build">Can you make a crowd trust you? ↓</a>
 </section>
-<section>
-<h2>Build a speaker</h2>
-<p>Get the crowd’s trust above 90. Then flip the truth switch.</p>
-<div class="stage split">
-<div id="mix"></div>
+<section id="build">
+<div class="tag">CH. 03 / Build a speaker</div>
+<h2 class="reveal">Build a speaker</h2>
+<p><b>Get trust above 90. Then flip it to FALSE and deliver again.</b></p>
+<p id="guide" role="status">Aim for a steady pace, brief pauses, few fillers, strong eye contact and a clear voice.</p>
+<div class="split">
 <div>
-<div id="trustFace"></div>
-<label for="trust">Trust meter <output id="rating"></output></label>
-<meter id="trust" max="100"></meter>
-<label class="switch"><input type="checkbox" id="truth" checked> Claim is <span id="state">TRUE</span></label>
-<div id="punch" role="status"></div>
+<div id="mix"></div>
+<button role="switch" aria-checked="true" id="toggle">Claim: TRUE</button>
+<button class="primary" id="deliver">▶ Deliver it</button>
 </div>
-</div>
-<small>Toy model with made-up scores. Delivery sets almost the entire score. Truth gets two points.</small>
+<div class="panel dark">
+<div class="tag">Trust / 100</div><strong id="trust">0</strong>
+<svg class="speaker" viewBox="0 0 100 85" aria-hidden="true"><path d="M12 84Q12 51 50 51T88 84Z"/><circle cx="50" cy="28" r="20"/><g id="head"><path d="M65 23L78 28H65Z"/></g></svg>
+<svg class="crowd" aria-hidden="true"></svg>
+</div></div>
+<p class="tag">A claim we made up • The switch changes the model only</p>
+<p>“Drinking cold water burns more calories than running.”</p>
+<div class="caption"></div>
+<div class="tag">Toy model. Numbers are made up.</div>
 </section>
-<section>
-<h2>How Obama does it</h2>
-<p>Try four of Barack Obama’s speaking techniques. All the examples are invented except “Yes we can”.</p>
-<article>
-<h3>The pause</h3>
-<p>Leave a space just before the payoff. Try both readings.</p>
-<strong id="reading">I trained for six months to sit on the bench.</strong>
-<button id="slow">With pauses</button> <button id="fast">Without pauses</button>
-</article>
-<article>
-<h3>Rhythm that builds</h3>
-<p>Keep the opening beat. Let each ending get bigger.</p>
-<div id="beat" aria-live="polite"></div>
-<button id="build">Add a beat</button>
-</article>
-<article>
-<h3>Repetition</h3>
-<p>A short line comes back. How soon do you want to join in?</p>
-<div id="echo" aria-live="polite"></div>
-<button id="repeat">Say it again</button>
-</article>
-<article>
-<h3>Story before statistic</h3>
-<p>Imagine a school trip. Which opening moves you more?</p>
-<button class="choice" id="number">12 students couldn’t afford the trip.</button>
-<button class="choice" id="story">Kai packed a bag. Then he saw the price and unpacked it.</button>
-<p role="status" id="response"></p>
-</article>
-</section>
-<section>
-<h2>How people get this good</h2>
-<p>Give three speeches solo. Then turn on feedback and bring in a crowd. Watch how much you gain each round.</p>
-<div class="stage">
-<div id="practiceFace"></div>
-<label for="skill">Performance <output id="points">10 / 100</output></label>
-<meter id="skill" value="10" max="100"></meter>
-<label class="switch"><input id="feedback" type="checkbox"> Feedback</label>
-<label class="switch"><input id="live" type="checkbox"> Real audience</label>
-<div id="reps" role="status">0 speeches</div>
-<button id="give">Give another speech</button> <button id="reset">Reset</button>
+<div class="band" id="punch" hidden role="status"><div class="track"></div><button aria-label="Pause marquee">Ⅱ</button></div>
+<section class="dark" id="play">
+<div class="tag">CH. 04 / The Obama playbook</div>
+<h2 class="reveal">The Obama<br><em>playbook</em></h2>
+<div class="row"><p>Every example line is invented except 'Yes we can'.</p>
+<div><button id="prev" aria-label="Previous technique">←</button> <button id="next" aria-label="Next technique">→</button></div></div>
+<div id="deck" tabindex="0" aria-label="Speaking techniques">
+<article><strong>01</strong><h3>The pause</h3><p>I trained for six months... to sit on the bench.</p>
+<button id="pause">▶ With pauses</button> <button id="plain">▶ Without</button><div class="caption"></div></article>
+<article><strong>02</strong><h3>Rhythm that builds</h3><p id="beats"><span>We ran a lap.</span> <span>We ran a mile.</span> <span>We ran the whole town.</span></p>
+<button id="rhythm">▶ Build rhythm</button><div class="caption"></div></article>
+<article><strong>03</strong><h3>Repetition</h3>
+<svg class="crowd" aria-hidden="true"></svg>
+<button id="chant">▶ Yes we can</button> <span id="voices"></span><div class="caption"></div></article>
+<article><strong>04</strong><h3>Story before statistic</h3>
+<button class="choice">12 students couldn't afford the trip.</button>
+<button class="choice">Kai packed his bag. Then he saw the price, and unpacked it.</button>
+<p id="kai" role="status"></p><div class="caption"></div></article>
 </div>
-<small>Toy model. The numbers are invented.</small>
+</section>
+<section id="reps">
+<div class="tag">CH. 05 / Reps</div>
+<h2 class="reveal">Reps</h2>
 <p>Lots of reps. Fast feedback. Real stakes. Debate rounds are a perfect gym for this.</p>
-<p>You’ve seen how easy it is to make a lie sound great.</p>
-<p>Next time someone sounds sure, ask yourself</p>
-<h2>What did they actually say?</h2>
+<div class="split"><div>
+<label><input type="checkbox" id="review"> Feedback</label>
+<label><input type="checkbox" id="audience"> Real audience</label>
+<button class="primary" id="practice">Give a speech</button> <button id="reset">Reset</button></div>
+<div class="panel dark"><div class="tag" id="repCount">Skill / 0 reps</div>
+<strong id="skill" aria-live="polite">0%</strong>
+<progress max="100" value="0" aria-label="Skill"></progress>
+<svg id="chart" viewBox="0 0 300 80" aria-label="Skill per rep" role="img"><path/></svg></div></div>
+<p class="tag">Toy model</p>
+<a href="#final">One last thing about that first number ↓</a>
+</section>
+<section id="final" class="dark">
+<div class="tag">CH. 06 / The reveal</div>
+<h2 class="reveal">Remember the <em>93%?<svg viewBox="0 0 300 140" aria-hidden="true"><path pathLength="1" d="M242 20C150 -8 5 15 6 80S298 150 293 59C288 5 151 0 57 36"/></svg></em></h2>
+<p>You probably believed it. It comes from Albert Mehrabian's small 1967 studies about how people read feelings when words and tone disagree. He has said it doesn't apply to communication in general. We said it big and sure, so it stuck.</p>
+<div class="ticket">
+<div class="tag">Your result</div><p id="result"></p>
+<button class="primary" id="copy">Copy my result</button> <span role="status" id="copied"></span>
+<textarea hidden readonly aria-label="Result to copy"></textarea>
+</div>
+<h2 class="reveal">Next time someone sounds sure, ask:<br><em>what did they actually say?</em></h2>
 </section>
 </main>
 <footer>Made for the Hack Club Explorables Challenge.
-<p>Sources<br>Bond &amp; DePaulo (2006), <cite>Personality and Social Psychology Review</cite><br>Hatfield, Cacioppo &amp; Rapson (1993), <cite>Emotional Contagion</cite></p>
-The trust meter and practice loop are toy models.</footer>
-</body>
-</html>
+<p>Sources: Bond &amp; DePaulo (2006), Personality and Social Psychology Review; Hatfield, Cacioppo &amp; Rapson (1993), Emotional Contagion; Mehrabian (1971), Silent Messages.</p>
+Trust meter, crowd and practice loop are toy models. <a href="LICENSE">MIT license</a></footer>
+<div id="cursor"></div>
+</body></html>

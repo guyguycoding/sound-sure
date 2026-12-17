@@ -1,187 +1,399 @@
-const $ = id => document.getElementById(id);
+'use strict';
+const $ = selector => document.querySelector(selector);
+const all = selector => [...document.querySelectorAll(selector)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-for(let i=-6;i<=6;i++){
-  const head=document.createElement('i');
-  head.style.transform='translateY('+ (92-Math.abs(i)*12+(i%2)*8)+'%)';
-  $('seats').append(head);
+const clamp = n => Math.min(1, Math.max(0, n));
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+function svg(parent, name, attrs) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', name);
+  for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+  parent.append(node);
+  return node;
 }
 
-const colors={Calm:'#91ddea',Warm:'#ffbf68',Excited:'#ffdd45',Angry:'#ff7467',Afraid:'#ceabff',Waiting:'#aaa1ba'};
-const mouths={Calm:'M37 63Q50 70 63 63',Warm:'M31 59Q50 83 69 59',Excited:'M29 56Q50 62 71 56Q50 98 29 56Z',Angry:'M32 71Q50 54 68 71',Afraid:'M41 70a9 11 0 1 0 18 0a9 11 0 1 0 -18 0',Waiting:'M40 65H60'};
-function face(mood){
-  const brows=mood==='Angry'?'M22 28l19 9m18 0l19 -9':mood==='Afraid'?'M22 35l17 -8m22 0l17 8':'';
-  return `<svg aria-hidden="true" class="face" viewBox="0 0 100 100">
-  <g stroke="#191222" stroke-width="4" stroke-linecap="round">
-  <circle cx="50" cy="50" r="47" fill="${colors[mood]}"/>
-  <path d="M16 35Q21 21 35 16" stroke="#fff" opacity=".55"/>
-  <path d="${brows}" fill="none"/>
-  <path d="M33 44v5m34 -5v5" stroke-width="8"/>
-  <path d="${mouths[mood]}" fill="${['Excited','Afraid'].includes(mood)?'#191222':'none'}"/>
-  </g></svg>`;
+// A stack of oscillating cross sections forms the cover's sound wave.
+for (let i=0; i<48; i++) {
+  svg($('.terrain'),'path',{d:`M-50 ${i*17-220} C450 ${i*5+450} 590 ${i*25-420} 1100 ${i*14+150}`});
 }
-
-// Each delivery group contains two true and two false claims.
-const quiz=[
- ['An octopus has three hearts.',true,true,'Steady gaze. Calm voice.'],
- ['Spiders have six legs.',false,false,'Looks down. Fidgets.','They have eight.'],
- ['Penguins are mammals.',false,true,'Chin up. No hesitation.','They’re birds.'],
- ['Bats are mammals.',true,false,'Mumbles and says “um” twice.'],
- ['A whale is a fish.',false,false,'Voice cracks. Avoids eye contact.','Whales are mammals.'],
- ['A butterfly has six legs.',true,true,'Clear voice. Holds your gaze.'],
- ['An ostrich can fly.',false,true,'Big smile. Every word lands.','Ostriches can’t fly.'],
- ['A dolphin breathes air.',true,false,'Shaky voice. Twists a sleeve.']
-];
-let index=0, score=0, believed=0;
-function showClaim(){
-  const [claim,,sure,delivery]=quiz[index];
-  $('round').textContent='Claim '+(index+1)+' / 8';
-  $('speaker').innerHTML=face(sure?'Warm':'Afraid');
-  $('claim').textContent=claim;
-  $('styleNote').textContent=delivery;
-  $('answer').textContent='';
-  $('votes').hidden=false;
-  $('next').hidden=true;
+for (let i=0; i<115; i++) {
+  const t=i/114, a=t*Math.PI, r=12+Math.sin(a)**2*208;
+  const x=15+570*t, y=300+55*Math.sin(4*a);
+  svg($('#signal'),'ellipse',{cx:x,cy:y,rx:r*.32,ry:r,
+    transform:`rotate(${30*Math.sin(3*a)} ${x} ${y})`,
+    stroke:i>51 && i<61?'#d2ff00':'#282c20','stroke-width':2.8});
 }
-function vote(value){
-  const [,truth,sure,,correction='']=quiz[index];
-  if(value===truth) score++;
-  if(value && sure) believed++;
-  $('votes').hidden=true;
-  $('answer').textContent=(value===truth?'Got it! ':'Fooled you! ')+(truth?'True. ':'Lie. ')+correction;
-  index++;
-  if(index===quiz.length){
-    $('score').textContent=score+' / 8 correct. You believed '+believed+' of 4 confident speakers.';
-    $('results').hidden=false;
-    $('score').tabIndex=-1;
-    $("score").focus({preventScroll:true}); $("answer").scrollIntoView({block:"center"});
-  } else {
-    $('next').hidden=false;
-    $('next').focus();
-  }
-}
-$('yes').onclick=()=>vote(true);
-$('no').onclick=()=>vote(false);
-$('next').onclick=()=>{showClaim();$('yes').focus()};
-$('again').onclick=()=>{
-  index=score=believed=0;
-  $('results').hidden=true;
-  $('quiz').scrollIntoView();
-  showClaim(); $("yes").focus();
-};
-showClaim();
-
-for(const mood of Object.keys(colors).slice(0,5)){
-  $('dial').insertAdjacentHTML('beforeend',`<label><input type="radio" name="emotion" value="${mood}" ${mood==='Warm'?'checked':''}>${mood}</label>`);
-}
-let wave;
-function spread(){
-  clearInterval(wave);
-  const mood=document.querySelector('[name=emotion]:checked').value;
-  const power=Number($('power').value);
-  $('actor').innerHTML=face(mood);
-  let step=reduced.matches?4:-1;
-  function draw(){
-    step++;
-    let count=0;
-    $('crowd').innerHTML=Array.from({length:9},(_,i)=>{
-      if(power && Math.abs(i-4)<=step){
-        count++;
-        return face(mood).replace('class="face"','class="face caught"');
-      }
-      return face('Waiting');
-    }).join('');
-    $('mood').value=Math.round(power*count/9);
-    $('feeling').textContent=power?mood+' '+$('mood').value+'%':'Neutral';
-    if(step>=4) clearInterval(wave);
-  }
-  draw();
-  if(step<4)wave=setInterval(draw,530-power*4);
-}
-$('dial').onchange=$('power').oninput=spread;
-spread();
-
-const settings=[
- ['Pace','Slow','Fast',85,55,24],
- ['Pauses','None','Lots',15,55,18],
- ['Filler words “um”','None','Lots',65,0,22],
- ['Eye contact','Low','High',40,100,20],
- ['Volume','Quiet','Loud',35,75,14]
-];
-settings.forEach(([name,left,right,start],i)=>{
-  $('mix').insertAdjacentHTML('beforeend',`<label>${name}<input type="range" id="slider${i}" value="${start}"><small><span>${left}</span><span>${right}</span></small></label>`);
+const sections=all('section');
+const words=$('#words').textContent.split(' ');
+$('#words').replaceChildren();
+const tokens=words.map((word,i)=>{
+  const span=document.createElement('span');
+  span.textContent=word;
+  if (/^(emotion|ethos|larp)\b/.test(word) || word==='sound' && words[i+1]==='sure.' || word==='sure.') span.className='key';
+  $('#words').append(span,i===words.length-1?'':' ');
+  return span;
 });
-function trust(){
-  const real=$('truth').checked;
-  const total=settings.reduce((sum,[,,,,ideal,weight],i)=>{
-    const miss=Math.abs($('slider'+i).value-ideal);
-    return sum+weight*(1-miss/Math.max(ideal,100-ideal));
-  },real?2:0);
-  $('trust').value=Math.round(total);
-  $('rating').textContent=$('trust').value+' / 100';
-  $('trustFace').innerHTML=face(total>89?'Excited':total>65?'Warm':'Waiting');
-  $('state').textContent=real?'TRUE':'FALSE';
+function scrollState(){
+  const height=innerHeight;
+  const chapter=Math.max(0,sections.filter(s=>s.getBoundingClientRect().top<height*.45).length-2);
+  $('#chapter').textContent='CH. 0'+chapter+' / 06';
+  $('#progress').style.width=100*clamp(scrollY/Math.max(1,document.documentElement.scrollHeight-height))+'%';
+  const rect=$('#words').getBoundingClientRect();
+  const end=clamp((height*.84-rect.top)/(rect.height+height*.38))*tokens.length;
+  tokens.forEach((node,i)=>node.classList.toggle('lit',i<end));
 }
-$('mix').oninput=trust;
-$('truth').onchange=()=>{trust();$('punch').textContent='The audience barely noticed.'};
-trust();
+addEventListener('scroll',scrollState,{passive:true});
+addEventListener('resize',scrollState);
+if ('IntersectionObserver' in window && !reduced.matches) {
+  const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries) if(entry.isIntersecting){
+      entry.target.classList.remove('waiting','approach');
+      observer.unobserve(entry.target);
+    }
+  });
+  for(const el of all('.reveal,section:not(#top)')){
+    el.classList.add(el.matches('section')?'approach':'waiting');
+    observer.observe(el);
+  }
+}
+addEventListener('pointermove',event=>{
+  if(event.pointerType!=='mouse')return;
+  const dot=$('#cursor');
+  dot.style.cssText=`opacity:1;transform:translate(${event.clientX}px,${event.clientY}px)`;
+  dot.classList.toggle('over',!!event.target.closest('button,a,input,label'));
+});
+document.addEventListener('mouseleave',()=>$('#cursor').style.opacity=0);
+all('.band').forEach((band,i)=>{
+  const track=band.querySelector('.track'), button=band.querySelector('button');
+  for(let n=0;n<6;n++){
+    const part=document.createElement('span');
+    part.innerHTML=i?"THE CROWD DIDN'T CHECK.&nbsp;":"SOUND <em>sure</em> •&nbsp;";
+    if(n)part.setAttribute('aria-hidden','true');
+    track.append(part);
+  }
+  button.onclick=()=>{
+    const paused=track.style.animationPlayState!=='paused';
+    track.style.animationPlayState=paused?'paused':'running';
+    button.textContent=paused?'▶':'Ⅱ';
+    button.setAttribute('aria-label',paused?'Resume marquee':'Pause marquee');
+  };
+});
 
-const words=$('reading').textContent.split(' ');
-let timer;
-function read(pauses){
-  clearTimeout(timer);
-  let n=0;
-  function reveal(){
-    $('reading').textContent=words.slice(0,++n).join(' ');
-    if(n<words.length)timer=setTimeout(reveal,pauses && [5,9].includes(n)?1050:255);
-  }
-  reveal();
+// Keep only one active reading, including delayed segments and fallback captions.
+const synth=window.speechSynthesis;
+let audible=!!(synth && window.SpeechSynthesisUtterance), sequence=0, finish;
+function stopReading(){
+  sequence++;
+  finish?.();
+  synth?.cancel();
+  all('.playing,.caption .active').forEach(el=>el.classList.remove('playing','active'));
 }
-$('slow').onclick=()=>read(true);
-$('fast').onclick=()=>read(false);
-function chorus(target,button,lines){
-  let i=0;
-  const label=$(button).textContent;
-  function add(){
-    if(i===lines.length){$(target).replaceChildren();i=0}
-    const line=document.createElement('div');
-    line.textContent=lines[i];
-    line.style.fontSize=(1.2+i*.42)+'em';
-    $(target).append(line);
-    i++;
-    $(button).textContent=i===lines.length?'Start over':label;
-  }
-  $(button).onclick=add;
-  add();
+function soundLabel(){
+  $('#sound').textContent=audible?'Sound on':synth && window.SpeechSynthesisUtterance?'Sound off':'Captions';
+  $('#sound').setAttribute('aria-pressed',audible);
+  $('#sound').disabled=!synth || !window.SpeechSynthesisUtterance;
 }
-chorus('beat','build',['We ran a lap.','We ran a mile.','We ran the whole town.']);
-chorus('echo','repeat',Array(3).fill('Yes we can'));
-for(const id of ['number','story']){
-  $(id).onclick=()=>{
-    for(const el of document.querySelectorAll('.choice'))el.setAttribute('aria-pressed',el.id===id);
-    $('response').textContent=id==='story'?'Now zoom out. Kai was one of twelve.':'You went for scale. Now imagine eleven more bags like Kai’s.';
+soundLabel();
+$('#sound').onclick=()=>{
+  if(!synth || !window.SpeechSynthesisUtterance)return;
+  audible=!audible;
+  if(!audible)synth.cancel();
+  soundLabel();
+};
+function wave(box){
+  const bars=document.createElement('span');
+  bars.className='wave';
+  for(let i=0;i<18;i++){
+    const bar=document.createElement('i');
+    bar.style.cssText=`height:${5+Math.abs(Math.sin(i*2)*Math.sin(i/6))*25}px;animation-delay:-${i*.11}s`;
+    bars.append(bar);
+  }
+  box.replaceChildren(bars);
+}
+async function speak(text,{box,rate=1,pitch=1,volume=1,ums=0,gap=470,beat}={}){
+  stopReading();
+  const id=sequence;
+  const parts=text.split('|').map(s=>s.trim());
+  if(ums){
+    const words=text.replaceAll('|',' | ').split(/\s+/).filter(Boolean);
+    const positions=words.map((word,i)=>word==='|'?-1:i).filter(i=>i>=0);
+    for(let i=0;i<ums;i++){
+      const at=positions[Math.floor(i*positions.length/ums)];
+      words[at]='um, '+words[at];
+    }
+    parts.splice(0,parts.length,...words.join(' ').split('|').map(s=>s.trim()));
+  }
+  wave(box);
+  box.classList.add('playing');
+  for(const [index,line] of parts.entries()){
+    if(id!==sequence)return false;
+    if(index)await wait(gap);
+    if(id!==sequence)return false;
+    beat?.(index);
+    const labels=line.split(/\s+/).map(word=>{
+      const span=document.createElement('span');
+      span.textContent=word;
+      box.append(span);
+      return span;
+    });
+    let current=-1;
+    function highlight(i){
+      if(id!==sequence || i<=current || !labels[i])return;
+      labels[current]?.classList.remove('active');
+      labels[i].classList.add('active');
+      current=i;
+    }
+    highlight(0);
+    await new Promise(resolve=>{
+      let timer, watchdog, done=false;
+      const duration=330/rate;
+      function end(){
+        done=true;
+        clearInterval(timer);
+        clearTimeout(watchdog);
+        labels[current]?.classList.remove('active');
+        if(finish===end)finish=null;
+        resolve();
+      }
+      finish=end;
+      let speaking=audible, boundaries=false;
+      timer=setInterval(()=>{
+        if(current+1<labels.length){
+          if(!boundaries || !speaking)highlight(current+1);
+        }
+        else if(!speaking)end();
+      },duration);
+      if(!speaking)return;
+      try{
+        const utterance=new SpeechSynthesisUtterance(line);
+        Object.assign(utterance,{lang:'en-US',rate,pitch:typeof pitch==='function'?pitch(index):pitch,volume});
+        utterance.onboundary=e=>{
+          if(!done && e.name==='word'){
+            boundaries=true;
+            highlight(line.slice(0,e.charIndex).split(/\s+/).length-1);
+          }
+        };
+        utterance.onend=end;
+        utterance.onerror=()=>{speaking=false};
+        watchdog=setTimeout(()=>{speaking=false;if(id===sequence)synth.cancel()},3000+duration*labels.length*2);
+        synth.speak(utterance);
+      }catch{speaking=false}
+    });
+  }
+  if(id!==sequence)return false;
+  box.classList.remove('playing');
+  return true;
+}
+$('#hear').onclick=()=>speak(document.title,{box:$('#top .caption'),pitch:.95});
+
+const claims=[
+  ['An octopus has three hearts.',true,true],
+  ['A whale is a fish.',false,false,'A whale is a mammal.'],
+  ['Spiders have six legs.',false,true,'Spiders have eight legs.'],
+  ['Bats are mammals.',true,false],
+  ['Ostriches can fly.',false,false,'Ostriches cannot fly.'],
+  ['Butterflies have six legs.',true,false],
+  ['Penguins are mammals.',false,true,'Penguins are birds.'],
+  ['Dolphins breathe air.',true,true]
+];
+let turn=0, correct=0, believed=0, best=0;
+const quizBox=$('#round .caption');
+function showClaim(){
+  $('#count').textContent='Claim 0'+(turn+1)+' / 08 • '+(claims[turn][2]?'Confident voice: steady, no ums':'Nervous voice: shaky, says um');
+  $('#claim').textContent=claims[turn][0];
+  wave(quizBox);
+}
+function readClaim(){
+  const [line,,steady]=claims[turn];
+  return steady?speak(line,{box:quizBox}):
+    speak(line.replace(' ',' | '),{box:quizBox,rate:1.15,pitch:1.2,ums:1});
+}
+showClaim();
+$('#listen').onclick=()=>{
+  $('#listen').textContent='▶ Replay';
+  $('#truth').disabled=$('#lie').disabled=false;
+  readClaim();
+};
+function answer(yes){
+  if(turn>=claims.length)return;
+  stopReading();
+  const [,truth,steady,why]=claims[turn++];
+  if(yes===truth)correct++;
+  if(yes && steady)believed++;
+  $('#feedback').textContent=(yes===truth?'Correct. ':'Missed it. ')+(why||'That was true.');
+  result();
+  if(turn<claims.length){
+    showClaim();
+    readClaim();
+  }else{
+    $('#round').hidden=true;
+    $('#score').hidden=false;
+    $('#correct').textContent=correct+'/8';
+    $('#believed').textContent=$('#feedback').textContent+' You believed the confident voice '+believed+' out of 4 times.';
+    $('#score').focus({preventScroll:true});
+  }
+}
+$('#truth').onclick=()=>answer(true);
+$('#lie').onclick=()=>answer(false);
+
+function crowd(selector){
+  const grid=$(selector);
+  grid.setAttribute('viewBox','0 0 300 160');
+  return Array.from({length:120},(_,i)=>svg(grid,'circle',{
+    cx:10+i%15*20,cy:10+Math.floor(i/15)*20,r:6,fill:'#525844'
+  }));
+}
+const listeners=crowd('#emotion .crowd');
+const emotions={
+  Calm:[.85,1,.7,'#c4e9b5'],Warm:[.95,1.1,.85,'#f7ee82'],Excited:[1.25,1.3,1,'#d2ff00'],
+  Angry:[1.15,.8,1,'#ffca51'],Afraid:[1.3,1.4,.85,'#8ef8be']
+};
+let ripple;
+$('#intensity').oninput=e=>$('#level').value=e.target.value+'%';
+for(const [name,[rate,pitch,volume,color]] of Object.entries(emotions)){
+  const button=document.createElement('button');
+  button.textContent=name;
+  button.setAttribute('aria-pressed','false');
+  $('#moods').append(button);
+  button.onclick=()=>{
+    all('#moods button').forEach(b=>b.setAttribute('aria-pressed',b===button));
+    speak("They're here.",{box:$('#emotion .caption'),rate,pitch,volume});
+    cancelAnimationFrame(ripple);
+    const start=performance.now(), strength=$('#intensity').value/100;
+    function frame(time){
+      const radius=reduced.matches?12:(time-start)*(.004+.014*strength);
+      let lit=0;
+      listeners.forEach((dot,i)=>{
+        const on=Math.hypot(i%15-7,Math.floor(i/15))<=Math.min(radius,1+9*strength);
+        dot.setAttribute('fill',on?color:'#525844');
+        if(on)lit++;
+      });
+      $('#mood').textContent=Math.round(lit/1.2)+'%';
+      if(radius<10)ripple=requestAnimationFrame(frame);
+    }
+    frame(start);
   };
 }
 
-let reps=0;
-$('give').onclick=()=>{
-  const gain=Math.min(100-$('skill').value,3+4*$('feedback').checked+3*$('live').checked);
-  $('skill').value+=gain;
-  $('points').textContent=$('skill').value+' / 100';
-  reps++;
-  $('reps').textContent=reps+(reps===1?' speech':' speeches')+' (+'+gain+')';
-  $('practiceFace').innerHTML=face($('skill').value>75?'Excited':'Warm');
-  if($('skill').value===100){
-    $('reps').textContent+=' Full marks!';
-    $('give').disabled=true;
-    $('reset').focus();
+const mix=[
+  ['Pace',65,155,125,'%',5],['Pauses',0,3,0,'',1],['Filler “um”s',0,3,2,'',1],
+  ['Eye contact',0,100,45,'%',5],['Volume',10,100,60,'%',5]
+].map(([name,min,max,value,unit,step],i)=>{
+  const label=document.createElement('label');
+  label.innerHTML=`${name}<output></output><input type="range" min="${min}" max="${max}" value="${value}" step="${step}" aria-label="${name}">`;
+  $('#mix').append(label);
+  const input=label.querySelector('input');
+  input.oninput=()=>{
+    label.querySelector('output').value=input.value+unit;
+    if(i===3)$('#head').style.transform=`rotate(${input.value*.9}deg)`;
+  };
+  input.oninput();
+  return input;
+});
+const audience=crowd('#build .crowd');
+let fact=true;
+$('#toggle').onclick=()=>{
+  fact=!fact;
+  $('#toggle').textContent='Claim: '+(fact?'TRUE':'FALSE');
+  $('#toggle').setAttribute('aria-checked',fact);
+};
+function trustScore(rate,pauses,ums,eyes,volume,truth){
+  return Math.max(0,Math.round(98-Math.abs(rate-100)*.5-Math.abs(pauses-1)*6-ums*8-(100-eyes)*.3-(100-volume)*.2+(truth?2:0)));
+}
+$('#deliver').onclick=()=>{
+  const [pace,pauses,ums,eyes,volume]=mix.map(input=>+input.value);
+  const score=trustScore(pace,pauses,ums,eyes,volume,fact);
+  best=Math.max(best,score);
+  $('#trust').textContent=score;
+  audience.forEach((dot,i)=>dot.setAttribute('fill',(i*47)%120<Math.round(score*1.2)?'#d2ff00':'#525844'));
+  const chunks=['Drinking cold water','burns','more calories','than running.'];
+  const line=chunks.map((s,i)=>i && (pauses===3 || pauses===2 && i!==2 || pauses===1 && i===2)?'|'+s:s).join(' ');
+  speak(line,{box:$('#build .caption'),rate:pace/100,ums,volume:volume/100});
+  const win=!fact && score>85;
+  $('#guide').textContent=win?"THE CROWD DIDN'T CHECK. Truth was worth just two points.":
+    score>90?'Now flip to FALSE and deliver again.':'Try 100% pace, one pause, no fillers and both remaining sliders at 100%.';
+  if(win){
+    $('#punch').hidden=false;
+    $('#punch').scrollIntoView({block:'center'});
+  }
+  result();
+};
+
+const deck=$('#deck'), cards=all('article');
+function move(step){
+  const width=cards[1].offsetLeft-cards[0].offsetLeft;
+  const index=Math.round(deck.scrollLeft/width)+step;
+  deck.scrollTo({left:index*width,behavior:reduced.matches?'instant':'smooth'});
+}
+$('#prev').onclick=()=>move(-1);
+$('#next').onclick=()=>move(1);
+deck.onkeydown=e=>{
+  if(['ArrowLeft','ArrowRight'].includes(e.key)){
+    e.preventDefault();
+    move(e.key==='ArrowLeft'?-1:1);
   }
 };
-$('reset').onclick=()=>{
-  reps=0;
-  $('skill').value=10;
-  $('points').textContent='10 / 100';
-  $('reps').textContent='0 speeches';
-  $('practiceFace').innerHTML=face('Afraid');
-  $('give').disabled=false;
+const captions=all('article .caption');
+$('#pause').onclick=()=>speak('I trained for six months | to sit on the bench.',{box:captions[0],gap:950});
+$('#plain').onclick=()=>speak('I trained for six months to sit on the bench.',{box:captions[0]});
+const beats=all('#beats span');
+$('#rhythm').onclick=()=>{
+  beats.forEach(span=>span.classList.remove('hit'));
+  speak(beats.map(span=>span.textContent).join('|'),{
+    box:captions[1],pitch:i=>.9+i*.2,beat:i=>beats[i].classList.add('hit'),gap:240
+  });
 };
-$('reset').click();
+const chorus=crowd('article .crowd');
+let repeats=0;
+$('#chant').onclick=()=>{
+  repeats=Math.min(6,repeats+1);
+  chorus.slice(0,repeats*20).forEach(dot=>dot.setAttribute('fill','#d2ff00'));
+  $('#voices').textContent=repeats*20+' voices';
+  speak('Yes we can',{box:captions[2],volume:.4+repeats*.1});
+  captions[2].append(' × '+repeats*20);
+};
+all('.choice').forEach((choice,i)=>choice.onclick=()=>{
+  $('#kai').textContent=i?'Kai was one of twelve. Did you picture him unpacking?':'Kai was one of twelve. Try his story now.';
+  speak(choice.textContent,{box:captions[3]});
+});
+
+let historyPoints=[0];
+function drawSkill(){
+  const count=historyPoints.length-1, skill=historyPoints[count];
+  $('#repCount').textContent='Skill / '+count+(count===1?' rep':' reps');
+  $('#skill').textContent=skill+'%';
+  $('progress').value=skill;
+  const path=$('#chart path');
+  path.setAttribute('d',historyPoints.map((n,i)=>(i?'L':'M')+(2+296*i/Math.max(8,count))+' '+(77-n*.74)).join(' '));
+  if(count && !reduced.matches && path.animate){
+    const length=path.getTotalLength();
+    path.animate([{strokeDasharray:length,strokeDashoffset:length},{strokeDasharray:length,strokeDashoffset:0}],{duration:480,easing:'cubic-bezier(.2,.8,.2,1)'});
+  }
+  $('#practice').disabled=skill===100;
+}
+$('#practice').onclick=()=>{
+  const gain=5+5*$('#review').checked+4*$('#audience').checked;
+  historyPoints.push(Math.min(100,historyPoints.at(-1)+gain));
+  drawSkill();
+};
+$('#reset').onclick=()=>{historyPoints=[0];drawSkill()};
+
+function result(){
+  $('#result').textContent=`You got ${correct}/8 right.${turn<8?' ('+turn+' answered.)':''} You believed the confident voice ${believed} ${believed===1?'time':'times'}. Trust you built: ${best}.`;
+  $('#copied').textContent='';
+  $('textarea').hidden=true;
+}
+$('#copy').onclick=async()=>{
+  const text=$('#result').textContent.replace('You got','I got').replace('You believed','I believed').replace('you built','I built')+' https://sound-sure.vercel.app';
+  try{
+    await navigator.clipboard.writeText(text);
+    $('#copied').textContent='Copied!';
+  }catch{
+    const field=$('textarea');
+    field.value=text;
+    field.hidden=false;
+    field.select();
+    $('#copied').textContent='Select and copy the text below.';
+  }
+};
+result();
+scrollState();
